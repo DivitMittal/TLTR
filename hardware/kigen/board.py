@@ -13,13 +13,14 @@ from pathlib import Path
 
 import pcbnew
 
-from .design import Design
+from .design import Design, Text
 from .libs import stock_footprint_dir, symbol_pin_names, unconnected_net_name
 from .schematic import resolve_symbol
 
 ORIGIN = (50.0, 50.0)
 SHEET = "/"  # local labels on the root sheet become "/<name>" nets
 VIA_DIAMETER, VIA_DRILL = 0.8, 0.4  # hobby-fab friendly (JLCPCB/PCBWay standard)
+_PASSIVE_PREFIXES = ("R", "C")
 
 # Default 2-layer aesthetic stackup: matte black solder mask, white silkscreen, ENIG gold finish.
 _DEFAULT_STACKUP = """\
@@ -43,6 +44,37 @@ _DEFAULT_STACKUP = """\
 \t)
 )
 """
+
+
+def pinout_silkscreen(
+    entries: list[tuple[str, tuple[float, float]]],
+    *,
+    layer: str = "F.SilkS",
+    size: float = 1.0,
+    angle: float = 0.0,
+) -> list[Text]:
+    """Build clean silkscreen pinout labels from ``(label, (x, y))`` pairs."""
+    return [Text(label, pos, layer=layer, size=size, angle=angle) for label, pos in entries]
+
+
+def board_metadata_silkscreen(
+    title: str,
+    revision: str,
+    *,
+    pos: tuple[float, float],
+    license_id: str = "HONCL-1.0",
+    url: str = "",
+    back_pos: tuple[float, float] | None = None,
+    size: float = 1.2,
+) -> list[Text]:
+    """Build front title/version and back license/URL silkscreen markings."""
+    texts = [Text(f"{title} r{revision}", pos, layer="F.SilkS", size=size)]
+    back_parts = [p for p in (url, license_id) if p]
+    if back_parts:
+        texts.append(
+            Text(" | ".join(back_parts), back_pos or pos, layer="B.SilkS", size=max(0.9, size * 0.85))
+        )
+    return texts
 
 
 def _v(x: float, y: float) -> "pcbnew.VECTOR2I":
@@ -107,6 +139,10 @@ def build_board(design: Design, pcb_path: Path) -> None:
             fp.GetField(key).SetVisible(False)
         if part.footprint.startswith("MountingHole:"):
             fp.Reference().SetVisible(False)
+        elif part.ref[:1] in _PASSIVE_PREFIXES and part.ref[1:].isdigit():
+            # Keep passive refdes off the silkscreen to reduce visual clutter;
+            # assembly drawings still carry them on F.Fab.
+            fp.Reference().SetLayer(_layer(board, "F.Fab"))
         x, y, rot = part.pcb
         board.Add(fp)
         fp.SetPosition(_v(x, y))
