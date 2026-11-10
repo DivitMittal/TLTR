@@ -21,6 +21,29 @@ ORIGIN = (50.0, 50.0)
 SHEET = "/"  # local labels on the root sheet become "/<name>" nets
 VIA_DIAMETER, VIA_DRILL = 0.8, 0.4  # hobby-fab friendly (JLCPCB/PCBWay standard)
 
+# Default 2-layer aesthetic stackup: matte black solder mask, white silkscreen, ENIG gold finish.
+_DEFAULT_STACKUP = """\
+(kicad_pcb
+\t(version 20260206)
+\t(generator "kigen")
+\t(setup
+\t\t(stackup
+\t\t\t(layer "F.SilkS" (type "Top Silk Screen") (color "White"))
+\t\t\t(layer "F.Paste" (type "Top Solder Paste"))
+\t\t\t(layer "F.Mask" (type "Top Solder Mask") (color "Black") (thickness 0.01))
+\t\t\t(layer "F.Cu" (type "copper") (thickness 0.035))
+\t\t\t(layer "dielectric 1" (type "core") (thickness 1.51) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))
+\t\t\t(layer "B.Cu" (type "copper") (thickness 0.035))
+\t\t\t(layer "B.Mask" (type "Bottom Solder Mask") (color "Black") (thickness 0.01))
+\t\t\t(layer "B.Paste" (type "Bottom Solder Paste"))
+\t\t\t(layer "B.SilkS" (type "Bottom Silk Screen") (color "White"))
+\t\t\t(copper_finish "ENIG")
+\t\t\t(dielectric_constraints no)
+\t\t)
+\t)
+)
+"""
+
 
 def _v(x: float, y: float) -> "pcbnew.VECTOR2I":
     return pcbnew.VECTOR2I(pcbnew.FromMM(ORIGIN[0] + x), pcbnew.FromMM(ORIGIN[1] + y))
@@ -54,10 +77,11 @@ def build_board(design: Design, pcb_path: Path) -> None:
     # Seed KiCad's UUID generator so every item (and the footprint order on
     # save, which follows UUIDs) is reproducible; CI checks for drift.
     pcbnew.KIID.SeedGenerator(zlib.crc32(design.name.encode()))
-    # Start from an empty file so LoadBoard picks up the .kicad_pro written by
-    # build.py (design rules, net classes) instead of built-in defaults.
-    pcb_path.write_text('(kicad_pcb (version 20260206) (generator "kigen"))\n')
+    # Start from a seeded template so LoadBoard picks up both the .kicad_pro
+    # (design rules, net classes) and the matte black + ENIG stackup.
+    pcb_path.write_text(_DEFAULT_STACKUP)
     board = pcbnew.LoadBoard(str(pcb_path))
+    board.GetPlotOptions().SetSubtractMaskFromSilk(True)
 
     nets = {}
 
