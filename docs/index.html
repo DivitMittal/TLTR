@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TLTR Hardware — Interactive KiCanvas Viewer</title>
+  <script type="module" src="https://kicanvas.org/kicanvas/kicanvas.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f1115;
+      --fg: #e6e8ec;
+      --muted: #9aa0a6;
+      --border: #262a33;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    header {
+      padding: 0.75rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    header a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.875rem;
+    }
+    header a:hover { color: var(--fg); }
+    main {
+      flex: 1;
+      min-height: 0;
+    }
+    kicanvas-embed {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>TLTR Pedal Hub — Interactive Schematic &amp; PCB</h1>
+    <a href="https://github.com/DivitMittal/TLTR">GitHub Repository</a>
+  </header>
+  <main>
+    <kicanvas-embed controls="full" theme="kicad">
+      <kicanvas-source src="../hardware/pedal-hub/pedal-hub.kicad_sch"></kicanvas-source>
+      <kicanvas-source src="../hardware/pedal-hub/pedal-hub.kicad_pcb"></kicanvas-source>
+    </kicanvas-embed>
+  </main>
+</body>
+</html>
