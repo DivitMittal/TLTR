@@ -11,7 +11,7 @@ jobs:
     env:
       KICAD_CONFIG_HOME: /tmp/kicad-config
     permissions:
-      contents: read
+      contents: write
     runs-on: ubuntu-latest
     steps:
     - name: Checkout repo
@@ -44,6 +44,25 @@ jobs:
         if-no-files-found: ignore
         name: hardware-reports
         path: .validation/
+    - if: startsWith(github.ref, 'refs/tags/v')
+      name: Export fab and render bundles for release
+      run: |-
+        mkdir -p release-assets
+        for gen in hardware/*/generate.py; do
+          board_dir="$(dirname "$gen")"
+          board="$(basename "$board_dir")"
+          echo "::group::export $board"
+          python3 "$gen" --export
+          cp "$board_dir"/fab/* release-assets/
+          tar -czf "release-assets/$board-renders.tar.gz" -C "$board_dir" docs "$board.step"
+          echo "::endgroup::"
+        done
+    - if: startsWith(github.ref, 'refs/tags/v')
+      name: Attach fab and render bundles to GitHub Release
+      uses: softprops/action-gh-release@v2
+      with:
+        files: release-assets/*
+        generate_release_notes: true
     timeout-minutes: 30
 'on':
   pull_request:
@@ -55,7 +74,6 @@ jobs:
   push:
     branches:
     - master
-    paths:
-    - hardware/**
-    - .github/workflows/hardware-check.yml
+    tags:
+    - v*
   workflow_dispatch: {}

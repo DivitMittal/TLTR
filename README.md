@@ -102,11 +102,23 @@ Hands-free control via USB or serial foot pedals. Includes both Arduino Uno (ser
 
 See [pedals/README.md](./pedals/) for setup, keymap, and configuration.
 
-The RP2040 pedal sketch has a matching carrier PCB and 3D-printable enclosure. Both are generated: the board as a KiCad 10 project, the enclosure with build123d. See [hardware/README.md](./hardware/).
+The RP2040 pedal sketch has a matching carrier PCB (matte black solder mask, ENIG gold finish) and 3D-printable enclosure. Both are generated: the board as a KiCad 10 project, the enclosure with build123d. See [hardware/README.md](./hardware/).
 
 <p align="center">
+    <img title="Pedal hub PCB top view" src="./hardware/pedal-hub/docs/pedal-hub-top.svg" alt="Pedal hub PCB top render" width="420"/>
     <img title="Pedal hub enclosure" src="./cad/out/pedal-hub/pedal-hub-preview.svg" alt="Pedal hub enclosure preview" width="420"/>
 </p>
+
+- **Interactive viewer:** Inspect the schematic and PCB in the browser via the [KiCanvas viewer](./docs/index.html) (`https://divitmittal.github.io/TLTR/`).
+- **Manufacturing & Releases:** Tagged releases (`v*`) automatically attach Gerber + Excellon drill `.zip`, Pick-and-Place CSV, BOM CSV, 3D PNG renders, and STEP files via [GitHub Releases](https://github.com/DivitMittal/TLTR/releases).
+
+## Hackaday.io Project
+
+TLTR's hardware stack — the RP2040-Zero dual foot-pedal hub PCB, parametric build123d enclosure, and open-source firmware — is documented for builders and makers on **Hackaday.io**:
+
+- **Design-as-code hardware:** Reproducible KiCad 10 schematic/PCB generation (`hardware/kigen`) gated by CI ERC, DRC, and schematic parity checks.
+- **Fab-ready outputs:** 2-layer through-hole board with matte black solder mask, ENIG finish, and automated Gerber/BOM/PnP release bundles.
+- **3D-printable enclosure:** Support-free parametric tray and lid derived directly from `mechanical.json`.
 
 ---
 
