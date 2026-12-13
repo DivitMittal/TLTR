@@ -44,7 +44,7 @@
           }
           {
             name = "Upload firmware";
-            uses = "actions/upload-artifact@v4";
+            uses = "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"; # v7.0.2
             "with" = {
               name = "tltr-\${{ matrix.half }}";
               path = "firmware/*.uf2";

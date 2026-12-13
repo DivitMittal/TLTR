@@ -40,10 +40,12 @@ in {
         [gate]
         ++ lib.map gated (common-actions
           ++ [
-            inputs.actions-nix.lib.steps.DeterminateSystemsNixInstallerAction
+            {
+              uses = "DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa"; # v23
+            }
             {
               name = "Update flake.lock";
-              uses = "DeterminateSystems/update-flake-lock@main";
+              uses = "DeterminateSystems/update-flake-lock@da03c0f078bc4b2c37ee4f7e072d34bf8f188bb3"; # v29
             }
           ]);
     };
