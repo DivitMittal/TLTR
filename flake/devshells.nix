@@ -1,6 +1,7 @@
 {
   inputs,
   lib,
+  customLib,
   ...
 }: {
   imports = [inputs.devshell.flakeModule];
@@ -9,7 +10,9 @@
     pkgs,
     config,
     ...
-  }: {
+  }: let
+    apm = customLib.mkApmBin pkgs;
+  in {
     devshells.default = {
       devshell = rec {
         name = "TLTR";
@@ -18,6 +21,7 @@
           git-hooks.text = ''
             ${config.pre-commit.installationScript}
           '';
+          apm-init.text = customLib.mkApmInit pkgs apm;
         };
         packages = lib.attrsets.attrValues {
           inherit
@@ -37,6 +41,8 @@
           keymap-drawer = pkgs.writeScriptBin "keymap" ''
             exec ${pkgs.uv}/bin/uv tool run --from keymap-drawer keymap "$@"
           '';
+          ## AI context
+          inherit apm;
         } ++ lib.optional pkgs.stdenvNoCC.hostPlatform.isDarwin config.packages.macos-key-logger;
       };
     };
