@@ -18,14 +18,14 @@ _: {
       steps = [
         {
           name = "Checkout repo";
-          uses = "actions/checkout@main";
+          uses = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"; # v7.0.1
           "with" = {
             fetch-depth = 1;
           };
         }
         {
           name = "Install uv with caching";
-          uses = "astral-sh/setup-uv@main";
+          uses = "astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951"; # v10.4.2
           "with" = {
             enable-cache = "true";
           };
