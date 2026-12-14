@@ -18,6 +18,7 @@
           {
             name = "Magic Nix Cache(Use GitHub Actions Cache)";
             uses = "DeterminateSystems/magic-nix-cache-action@84c0677f58dcedf3b91f8223ce36a9ea5b3c84b7"; # v15
+            "with".use-flakehub = false;
           }
           {
             name = "Run nix flake check";
