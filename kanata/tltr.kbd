@@ -51,7 +51,6 @@
   ;; ANSI US keycodes shifted
   und S-‐ que S-/
   ;; forks
-  delf (fork ⌫ (unshift ⌦) (‹⇧))
   slaf (fork / (unshift \) (‹⇧))
   comf (fork , @und (‹⇧))
   dotf (fork . @que (‹⇧))
@@ -73,7 +72,7 @@
 |#
 (deflayer CUSTOM_COLEMAK
   @rf13 q  w  f  p  b      j   l  u     y    '     ;
-  @delf a  r  s  t  g      m  n  e     i     o    _
+  rpt-any a  r  s  t  g      m  n  e     i     o    _
        z  x  c  d  v        k  h @comf @dotf @slaf
            @tl @sft          spc  @tr
 )

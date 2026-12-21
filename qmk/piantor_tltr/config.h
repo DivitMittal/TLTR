@@ -17,6 +17,9 @@
 #define CAPS_WORD_IDLE_TIMEOUT 3000
 #define DOUBLE_TAP_SHIFT_TURNS_ON_CAPS_WORD
 
+// Let Repeat Key's weak mods trigger SHIFT_FORK key overrides
+#define KEY_OVERRIDE_INCLUDE_WEAK_MODS
+
 // One-shot modifier configuration
 #define ONESHOT_TIMEOUT 300
 
