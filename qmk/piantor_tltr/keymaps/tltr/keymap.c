@@ -1,20 +1,21 @@
 #include QMK_KEYBOARD_H
 #include "usb_util.h"
 
-// Speed level definitions
-#define MOUSE_MOVE_DEFAULT 16
+// Speed level definitions (higher refresh rate with proportionally smaller
+// deltas keeps cursor motion smooth on 120Hz+ displays)
+#define MOUSE_MOVE_DEFAULT 10
 #define MOUSE_WHEEL_DEFAULT 6
 
-#define MOUSE_MOVE_SLOW 8
+#define MOUSE_MOVE_SLOW 4
 #define MOUSE_WHEEL_SLOW 2
 
-#define MOUSE_MOVE_PRECISE 4
+#define MOUSE_MOVE_PRECISE 1
 #define MOUSE_WHEEL_PRECISE 1
 
-// Cursor movement intervals
-#define CURSOR_INTERVAL_DEFAULT 8
-#define CURSOR_INTERVAL_SLOW 12
-#define CURSOR_INTERVAL_PRECISE 16
+// Cursor movement intervals (250Hz default/precise, ~167Hz slow)
+#define CURSOR_INTERVAL_DEFAULT 4
+#define CURSOR_INTERVAL_SLOW 6
+#define CURSOR_INTERVAL_PRECISE 4
 
 // Scroll intervals
 #define SCROLL_INTERVAL_DEFAULT 32
@@ -72,6 +73,12 @@ bool is_keyboard_master_impl(void) {
   usb_disconnect();
   return false;
 #endif
+}
+
+void keyboard_post_init_user(void) {
+  // TLTR has no NKRO toggle key; enforce NKRO in RAM even if EEPROM was
+  // initialized before NKRO_DEFAULT_ON was enabled.
+  keymap_config.nkro = true;
 }
 
 // Runs once the host OS has been fingerprinted. The master no longer waits for
@@ -348,13 +355,6 @@ static bool tr_pressed = false;
 static bool fn_modifier_active = false;
 static bool fn_oneshot_active = false;
 static uint16_t fn_oneshot_timer = 0;
-
-
-static struct {
-  bool active;
-  uint16_t timer;
-  uint8_t mods;
-} oneshot_state = {false, 0, 0};
 
 static struct {
   bool os_hyp_held;
@@ -657,13 +657,6 @@ static void fire_due_holds(void) {
 }
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
-  if (oneshot_state.active) {
-    if (timer_elapsed(oneshot_state.timer) > ONESHOT_TIMEOUT) {
-      unregister_mods(oneshot_state.mods);
-      oneshot_state.active = false;
-    }
-  }
-
   if (record->event.pressed && !is_modifier_like_key(keycode)) {
     // Any other press, mouse and zoom included, uses up a held modifier, so
     // Ctrl+click doesn't leave a stray one-shot Ctrl behind. The modifiers stay
