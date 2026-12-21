@@ -27,7 +27,7 @@ layers:
         { tap: ";", shifted: ":" },
       ]
     - [
-        { tap: "⌫", shifted: "⌦" },
+        { tap: "↻" },
         { tap: "a", shifted: "A" },
         { tap: "r", shifted: "R" },
         { tap: "s", shifted: "S" },
@@ -73,7 +73,7 @@ layers:
         null,
       ]
     - [
-        { tap: "⌫", shifted: "⌦" },
+        { tap: "↻" },
         { tap: "⌥", type: "sticky" },
         { tap: "⌃", type: "sticky" },
         { tap: "⇧", type: "sticky" },
@@ -119,7 +119,7 @@ layers:
         { tap: "=", shifted: "—" },
       ]
     - [
-        { tap: "⌫", shifted: "⌦" },
+        { tap: "↻" },
         { tap: "&", shifted: "|" },
         { tap: "[", shifted: "]" },
         { tap: "{", shifted: "}" },

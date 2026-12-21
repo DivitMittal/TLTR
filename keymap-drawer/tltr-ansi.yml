@@ -62,7 +62,7 @@ layers:
 
     # Home row (13 keys) - Colemak with Wide mod
     - [
-        { tap: "⌫", shifted: "⌦" },
+        { tap: "↻" },
         { tap: "a", shifted: "A" },
         { tap: "r", shifted: "R" },
         { tap: "s", shifted: "S" },
@@ -168,7 +168,7 @@ layers:
 
     # Home row (13 keys) - Modifiers & Navigation
     - [
-        { tap: "⌫", shifted: "⌦" },
+        { tap: "↻" },
         { tap: "⌥", type: "sticky" },
         { tap: "⌃", type: "sticky" },
         { tap: "⇧", type: "sticky" },
@@ -273,7 +273,7 @@ layers:
 
     # Home row (13 keys) - Brackets & Numbers
     - [
-        { tap: "⌫", shifted: "⌦" },
+        { tap: "↻" },
         { tap: "&", shifted: "|" },
         { tap: "[", shifted: "]" },
         { tap: "{", shifted: "}" },

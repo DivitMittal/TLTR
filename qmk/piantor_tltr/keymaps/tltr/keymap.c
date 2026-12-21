@@ -281,7 +281,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     // COLEMAK MOD-DH + WIDE + ANGLE (38-key TLTR layout)
     [_COLEMAK] = LAYOUT_split_2x6_1x5_2(
         TD(TD_RIGHT_PEDAL), KC_Q,    KC_W,    KC_F,    KC_P,    KC_B,        KC_J,    KC_L,    KC_U,    KC_Y,    KC_QUOT, KC_SCLN,
-        KC_BSPC, KC_A,    KC_R,    KC_S,    KC_T,    KC_G,        KC_M,    KC_N,    KC_E,    KC_I,    KC_O,    KC_ENT,
+        QK_REP,  KC_A,    KC_R,    KC_S,    KC_T,    KC_G,        KC_M,    KC_N,    KC_E,    KC_I,    KC_O,    KC_ENT,
                  KC_Z,    KC_X,    KC_C,    KC_D,    KC_V,        KC_K,    KC_H,    KC_COMM, KC_DOT,  KC_SLSH,
                                    KC_TL_KEY, KC_LSFT,            KC_SPC,  KC_TR_KEY
     ),
@@ -396,8 +396,8 @@ static struct {
 #define TAPHOLD_TIMEOUT 200
 
 static inline bool is_left_shift_active(void) {
-  return (get_mods() & MOD_BIT(KC_LSFT)) ||
-         (get_oneshot_mods() & MOD_BIT(KC_LSFT));
+  return ((get_mods() | get_weak_mods() | get_oneshot_mods()) &
+          MOD_BIT(KC_LSFT)) != 0;
 }
 
 static inline bool is_shift_active(void) {
@@ -478,6 +478,7 @@ bool caps_word_press_user(uint16_t keycode) {
   case KC_RGHT:
   case KC_LSFT:
   case KC_RSFT:
+  case QK_REP:
   case KC_TL_KEY:
   case KC_TR_KEY:
   case KC_TLTLTR_KEY:
@@ -503,9 +504,12 @@ static bool handle_unicode_fork(keyrecord_t *record, uint16_t base_key,
   if (record->event.pressed) {
     if (is_left_shift_active()) {
       uint8_t saved_mods = get_mods();
+      uint8_t saved_weak_mods = get_weak_mods();
       clear_shift_mods();
+      del_weak_mods(MOD_MASK_SHIFT);
       send_unicode_string(shifted);
       set_mods(saved_mods);
+      set_weak_mods(saved_weak_mods);
     } else {
       register_code16(base_key);
     }
@@ -513,6 +517,18 @@ static bool handle_unicode_fork(keyrecord_t *record, uint16_t base_key,
     unregister_code16(base_key);
   }
   return false;
+}
+
+// Don't let custom layer, modifier, pointer, hold, or tap-dance keys overwrite
+// the last remembered key for Repeat.
+bool remember_last_key_user(uint16_t keycode, keyrecord_t *record,
+                            uint8_t *remembered_mods) {
+  if (keycode == KC_NO || is_modifier_like_key(keycode) ||
+      is_pointer_or_hold_key(keycode) || keycode == KC_SCRL_REV ||
+      (keycode >= QK_TAP_DANCE && keycode <= QK_TAP_DANCE_MAX)) {
+    return false;
+  }
+  return true;
 }
 
 // Tap locks the screen, hold turns the display off. Windows has no display-off
