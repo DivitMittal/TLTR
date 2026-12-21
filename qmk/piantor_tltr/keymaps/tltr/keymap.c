@@ -2,9 +2,9 @@
 #include "usb_util.h"
 
 // Speed level definitions (higher refresh rate with proportionally smaller
-// deltas preserves px/s speed while keeping cursor motion smooth on 120Hz+
-// displays)
-#define MOUSE_MOVE_DEFAULT 8
+// deltas keeps cursor motion smooth on 120Hz+ displays; default matches
+// kanata's 3000 px/s)
+#define MOUSE_MOVE_DEFAULT 12
 #define MOUSE_WHEEL_DEFAULT 6
 
 #define MOUSE_MOVE_SLOW 4
