@@ -20,6 +20,7 @@ The project is organized by deployment method:
 
 - **kanata/**: Kanata configuration files (`.kbd` format) for cross-platform deployment
 - **qmk/**: QMK firmware for physical split keyboard implementation (Cantor/Piantor)
+- **unexpected-keyboard/**: Two-thumb Android layouts (Unexpected Keyboard, Termux Launcher)
 
 ### Build System
 

@@ -95,6 +95,11 @@ The flake ships a Home Manager module that runs the layout through [kanata-tray]
    - Firmware location: `qmk/piantor_tltr/`
    - Build instructions: See [qmk/README.md](qmk/README.md)
 
+### Android (typed with two thumbs):
+
+3. [Unexpected Keyboard](https://github.com/Julow/Unexpected-Keyboard) - On-screen keyboard, also built into Termux Launcher
+   - Layouts: see [unexpected-keyboard/README.md](unexpected-keyboard/README.md)
+
 ---
 
 ## Physical implementation
