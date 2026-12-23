@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 HERE = Path(__file__).parent
 LAYOUT = (HERE / "tltr.xml").read_text()
 LAUNCHER = (HERE / "termux-launcher.xml").read_text()
+SPLIT = (HERE / "b1.xml").read_text()
 DIRECTIONS = ("c", "n", "ne", "e", "se", "s", "sw", "w", "nw")
 
 
@@ -55,3 +56,25 @@ class LayoutTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class SplitLayoutTests(LayoutTests):
+    def setUp(self):
+        self.rows = ET.fromstring(SPLIT).findall("row")
+        self.keys = [key for row in self.rows for key in row]
+
+    def test_rows_fill_the_width(self):
+        for row in self.rows[:-1]:
+            self.assertAlmostEqual(sum(float(k.get("width", 1)) + float(k.get("shift", 0)) for k in row), 10, places=2)
+        bottom = self.rows[-1]
+        self.assertAlmostEqual(sum(float(k.get("width", 1)) + float(k.get("shift", 0)) for k in bottom), 10, places=2)
+
+    def test_gap_is_before_the_right_hand(self):
+        expected = {"q": "y", "a": "h", "z": "n"}
+        for row in self.rows[:3]:
+            self.assertEqual([k.get("c") for k in row if k.get("split_before")], [expected[row[0].get("c")]])
+
+    def test_launcher_only_adds_its_own_swipes(self):
+        self.skipTest("launcher matches the two-thumb layout, not the split")
+
+    def test_editing_swipes_follow_ctrl_shortcuts(self):
+        self.skipTest("editing swipes belong to the two-thumb layout")
