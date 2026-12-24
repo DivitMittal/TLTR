@@ -18,6 +18,9 @@ UNICODE_ENABLE = yes
 # Enable caps word
 CAPS_WORD_ENABLE = yes
 
+# Opt in with -e MIDI_ENABLE=yes on both halves for CC-only USB-MIDI control.
+MIDI_ENABLE ?= no
+
 # Enable repeat key
 REPEAT_KEY_ENABLE = yes
 
