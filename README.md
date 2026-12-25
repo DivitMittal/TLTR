@@ -7,13 +7,13 @@
 
 <div align='center'>
     <a href="https://github.com/DivitMittal/TLTR/actions/workflows/flake-check.yml">
-        <img src="https://github.com/DivitMittal/TLTR/actions/workflows/.github/workflows/flake-check.yml/badge.svg" alt="nix-flake-check"/>
+        <img src="https://github.com/DivitMittal/TLTR/actions/workflows/flake-check.yml/badge.svg" alt="nix-flake-check"/>
     </a>
     <a href="https://github.com/DivitMittal/TLTR/actions/workflows/keymap-drawer.yml">
-        <img src="https://github.com/DivitMittal/TLTR/actions/workflows/.github/workflows/keymap-drawer.yml/badge.svg" alt="gen-keymap-drawing"/>
+        <img src="https://github.com/DivitMittal/TLTR/actions/workflows/keymap-drawer.yml/badge.svg" alt="gen-keymap-drawing"/>
     </a>
     <a href="https://github.com/DivitMittal/TLTR/actions/workflows/flake-lock-update.yml">
-        <img src="https://github.com/DivitMittal/TLTR/actions/workflows/.github/workflows/flake-lock-update.yml/badge.svg" alt="update-flake-lock"/>
+        <img src="https://github.com/DivitMittal/TLTR/actions/workflows/flake-lock-update.yml/badge.svg" alt="update-flake-lock"/>
     </a>
     <a href="https://github.com/DivitMittal/TLTR/actions/workflows/kanata-check.yml">
         <img src="https://github.com/DivitMittal/TLTR/actions/workflows/kanata-check.yml/badge.svg" alt="kanata-check"/>
@@ -25,27 +25,28 @@
 
 ---
 
-A bespoke cross-platform multi-layer 38-key keyboard layout for programmers, i.e., it optimizes for:
+A 38-key, four-layer input specification implemented as host-side remapping,
+keyboard firmware, foot-pedal HID devices and a touch layout.
 
-1. Minimal mouse/trackpad dependency
-2. Convenient numbers & symbols access
-3. Execution of complex keyboard shortcuts w/o cumbersome finger gymnastics.
-4. Interoperability b/w [ANSI US](https://commons.wikimedia.org/wiki/File:ANSI_Keyboard_Layout_Diagram_with_Form_Factor.svg) & other ergo-split keyboard configurations, viz., [corne](https://github.com/foostan/crkbd/), [cantor](https://github.com/diepala/cantor), [ferris](https://github.com/pierrechevalier83/ferris), etc..
+| Layer | Domain |
+| --- | --- |
+| Base | [Colemak Mod-DH](https://github.com/ColemakMods/mod-dh), wide and angle variant on ANSI |
+| TL | Navigation and modifiers |
+| TR | Numerals and symbols |
+| TLTR | Pointer, media and display |
 
----
-
-| Layers                                                                                        | Functionality                  |
-| --------------------------------------------------------------------------------------------- | ------------------------------ |
-| [Colemak Mod-DH(Curl), Wide, Angle](https://github.com/ColemakMods/mod-dh?tab=readme-ov-file) | English                        |
-| TL                                                                                            | Navigation & Modifiers keys    |
-| TR                                                                                            | Numbers & Symbols              |
-| TLTR                                                                                          | Mouse, Media & Display control |
+It optimises for low pointer dependency, symbol access without reaches,
+shortcuts without contortion, and parity between
+[ANSI](https://commons.wikimedia.org/wiki/File:ANSI_Keyboard_Layout_Diagram_with_Form_Factor.svg)
+and column-staggered splits such as [Corne](https://github.com/foostan/crkbd/),
+[Cantor](https://github.com/diepala/cantor) and
+[Ferris](https://github.com/pierrechevalier83/ferris).
 
 <div align='center'>
     <table>
         <tr>
-            <th>Split Keyboard Layout</th>
-            <th>ANSI Keyboard Layout</th>
+            <th>Split</th>
+            <th>ANSI</th>
         </tr>
         <tr>
             <td>
@@ -58,68 +59,31 @@ A bespoke cross-platform multi-layer 38-key keyboard layout for programmers, i.e
     </table>
 </div>
 
----
+## Implementations
 
-## Can be deployed via:
+| Target | Substrate | Notes |
+| --- | --- | --- |
+| Any keyboard | [Kanata](https://github.com/jtroo/kanata/) on macOS, Windows and Linux | Karabiner DriverKit, Interception or evdev, with per-platform action blocks. The display-off key needs X11 on Linux |
+| Split keyboard | [QMK](https://qmk.fm/) on an RP2040 [Piantor](https://github.com/beekeeb/piantor) | Fixed per-half roles, full-duplex inter-half serial, asymmetric debounce, OS-aware Unicode, key overrides, caps word |
+| Foot pedals | RP2040 native USB HID, or serial on an Arduino Uno | Two pedals, hold and double-tap-hold gestures |
+| Touch | [Unexpected Keyboard](https://github.com/Julow/Unexpected-Keyboard) and Termux Launcher | Two-thumb QWERTY adaptation with swipe symbols, and an e-ink variant |
 
-### Software-based (works with any keyboard):
+- **Compound layer state.** TLTR is reachable from either thumb in any order and has to unwind without stranding a layer. Kanata and QMK each solve this with their own primitives.
+- **Semantic parity over keycode parity.** The implementations share positions and intent, while modifiers, media and display actions resolve per platform.
 
-1. [Kanata](https://github.com/jtroo/kanata/) - Cross-platform key remapper
-   1. macOS
-      - Dependencies:
-        1. [Karabiner-DriverKit](https://github.com/pqrs-org/Karabiner-DriverKit-VirtualHIDDevice)
-   2. Windows
-      - Dependencies:
-        1. [InterceptionDriver](https://github.com/oblitum/Interception)
-   3. \*nix
-      - Dependencies:
-        1. `xset` (X11) for the display-off key
-
-#### Nix (Home Manager)
-
-The flake ships a Home Manager module that runs the layout through [kanata-tray](https://github.com/rszyma/kanata-tray) (macOS also gets `kanata-tray-start`/`kanata-tray-stop` scripts for the Karabiner daemon):
-
-```nix
-{
-  inputs.TLTR.url = "github:DivitMittal/TLTR";
-  # in your Home Manager configuration:
-  imports = [inputs.TLTR.homeManagerModules.default];
-  programs.tltr.enable = true;
-}
-```
-
-### Hardware-based (firmware flashed to keyboard):
-
-2. [QMK Firmware](https://qmk.fm/) - For programmable keyboards
-   - Target keyboard: [Piantor](https://github.com/beekeeb/piantor) (RP2040-based Cantor variant)
-   - Firmware location: `qmk/piantor_tltr/`
-   - Build instructions: See [qmk/README.md](qmk/README.md)
-
-### Android (typed with two thumbs):
-
-3. [Unexpected Keyboard](https://github.com/Julow/Unexpected-Keyboard) - On-screen keyboard, also built into Termux Launcher
-   - Layouts: see [unexpected-keyboard/README.md](unexpected-keyboard/README.md)
-
----
-
-## Physical implementation
-
-### Column-staggered ergo-split keyboard, i.e., [Cantor](https://github.com/diepala/cantor)([Piantor](https://github.com/beekeeb/piantor) specifically) with Cherry MX1A Red Switches
-
-![Split Keyboard Image](./assets/split_keyboard.png)
-
----
-
-## Optional: Dual Foot Pedals
-
-Hands-free control via USB or serial foot pedals. Includes both Arduino Uno (serial) and RP2040 (native USB HID) sketches with gesture recognition.
+![Split keyboard with Cherry MX1A switches](./assets/split_keyboard.png)
 
 <p align="center">
     <img title="Dual Foot Pedal Keymap" src="./assets/pedals.svg" alt="Dual foot pedal keymap visualization"/>
 </p>
 
-See [pedals/README.md](./pedals/) for setup, keymap, and configuration.
+## Delivery and assurance
 
----
+- **Nix.** A Home Manager module runs the host layout under [kanata-tray](https://github.com/rszyma/kanata-tray), including DriverKit daemon control on macOS.
+- **CI.** Kanata parses the configuration, QMK firmware compiles, the touch layouts are unit-tested, and the diagrams are redrawn from their own source.
 
-**Inspired by:** [Seniply](https://github.com/stevep99/seniply)
+## References
+
+- [QMK firmware](./qmk/README.md), [pedals](./pedals/README.md) and [touch layouts](./unexpected-keyboard/README.md)
+- Inspired by [Seniply](https://github.com/stevep99/seniply)
+- Source-available under [HONCL-1.0](./LICENSE)
