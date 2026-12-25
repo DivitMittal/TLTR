@@ -63,10 +63,10 @@ and column-staggered splits such as [Corne](https://github.com/foostan/crkbd/),
 
 | Target | Substrate | Notes |
 | --- | --- | --- |
-| Any keyboard | [Kanata](https://github.com/jtroo/kanata/) on macOS, Windows and Linux | Karabiner DriverKit, Interception or evdev, with per-platform action blocks. The display-off key needs X11 on Linux |
-| Split keyboard | [QMK](https://qmk.fm/) on an RP2040 [Piantor](https://github.com/beekeeb/piantor) | Fixed per-half roles, full-duplex inter-half serial, asymmetric debounce, OS-aware Unicode, key overrides, caps word |
+| Any keyboard | [Kanata](https://github.com/jtroo/kanata/) on macOS, Windows and Linux | [Karabiner DriverKit](https://github.com/pqrs-org/Karabiner-DriverKit-VirtualHIDDevice), [Interception](https://github.com/oblitum/Interception) or evdev, with per-platform action blocks. The display-off key needs X11 on Linux |
+| Split keyboard | [QMK](https://qmk.fm/) on an [RP2040](https://www.raspberrypi.com/products/rp2040/) [Piantor](https://github.com/beekeeb/piantor) | Fixed per-half roles, full-duplex inter-half serial, asymmetric debounce, OS-aware Unicode, key overrides, caps word |
 | Foot pedals | RP2040 native USB HID, or serial on an Arduino Uno | Two pedals, hold and double-tap-hold gestures |
-| Touch | [Unexpected Keyboard](https://github.com/Julow/Unexpected-Keyboard) and Termux Launcher | Two-thumb QWERTY adaptation with swipe symbols, and an e-ink variant |
+| Touch | [Unexpected Keyboard](https://github.com/Julow/Unexpected-Keyboard) and [Termux Launcher](https://github.com/PickleHik3/termux-launcher) | Two-thumb QWERTY adaptation with swipe symbols, and an e-ink variant |
 
 - **Compound layer state.** TLTR is reachable from either thumb in any order and has to unwind without stranding a layer. Kanata and QMK each solve this with their own primitives.
 - **Semantic parity over keycode parity.** The implementations share positions and intent, while modifiers, media and display actions resolve per platform.
@@ -79,7 +79,7 @@ and column-staggered splits such as [Corne](https://github.com/foostan/crkbd/),
 
 ## Delivery and assurance
 
-- **Nix.** A Home Manager module runs the host layout under [kanata-tray](https://github.com/rszyma/kanata-tray), including DriverKit daemon control on macOS.
+- **Nix.** A [Home Manager](https://github.com/nix-community/home-manager) module runs the host layout under [kanata-tray](https://github.com/rszyma/kanata-tray), including DriverKit daemon control on macOS.
 - **CI.** Kanata parses the configuration, QMK firmware compiles, the touch layouts are unit-tested, and the diagrams are redrawn from their own source.
 
 ## References
