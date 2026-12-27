@@ -89,8 +89,8 @@
   sSft (one-shot-release $os_timeout ‹⇧)
   sMet (one-shot-release $os_timeout ‹◆)
   sFn (one-shot-release $os_timeout nop0)
-  sWin f16                                  ;; window-manager key (Hammerspoon pseudo-modifier)
-  mou f17                                   ;; pointer mode (Hammerspoon pseudo-modifier)
+  sWin f16                                  ;; window-manager key (TLTR-userspace pseudo-modifier)
+  mou f17                                   ;; pointer mode (TLTR-userspace pseudo-modifier)
   sHyp (multi @sAlt @sCtl @sSft @sMet)   ;; hyper key
   ;; forks
   pguf (fork ⇞ (unshift ⤒) (‹⇧))

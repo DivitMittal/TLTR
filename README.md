@@ -84,6 +84,7 @@ and column-staggered splits such as [Corne](https://github.com/foostan/crkbd/),
 
 ## References
 
+- [TLTR-userspace](https://github.com/DivitMittal/TLTR-userspace): companion window management, `F16`/`F17`/`Hyper` pseudo-modifiers and pointer modes for macOS (Hammerspoon + yabai), Linux (Sway) and Windows (AutoHotkey v2 + Komorebi)
 - [QMK firmware](./qmk/README.md), [pedals](./pedals/README.md) and [touch layouts](./unexpected-keyboard/README.md)
 - Inspired by [Seniply](https://github.com/stevep99/seniply)
 - Source-available under [HONCL-1.0](./LICENSE)
