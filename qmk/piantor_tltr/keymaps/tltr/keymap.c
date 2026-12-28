@@ -1,5 +1,9 @@
 #include QMK_KEYBOARD_H
 #include "usb_util.h"
+#ifdef MIDI_ENABLE
+#  include "midi.h"
+#  include "qmk_midi.h"
+#endif
 
 // Speed level definitions (higher refresh rate with proportionally smaller
 // deltas keeps cursor motion smooth on 120Hz+ displays)
@@ -33,7 +37,57 @@
 #define ZOOM_INTERVAL_PRECISE 72
 
 // Define layer names
-enum layer_names { _COLEMAK = 0, _TL, _TR, _TLTR };
+enum layer_names {
+  _COLEMAK = 0,
+  _TL,
+  _TR,
+  _TLTR,
+#ifdef MIDI_ENABLE
+  _MIDI,
+#endif
+};
+
+#ifdef MIDI_ENABLE
+#  define MIDI_ENTRY TG(_MIDI)
+// MIDI channel 16 (0-indexed) keeps control messages separate from a MIDI
+// keyboard on channel 1. All CC numbers below are in MIDI's undefined /
+// general-purpose ranges (20-31, 85-90, 102-119).
+#  define MIDI_CC_CHANNEL 15
+#  define MIDI_CC_INTERVAL 40 // ms between repeat ticks for relative CCs
+#  define MIDI_CC_DEC 63      // Offset binary -1
+#  define MIDI_CC_INC 65      // Offset binary +1
+
+#  define MIDI_CC_UNDO 20
+#  define MIDI_CC_REDO 21
+#  define MIDI_CC_MARK 22
+#  define MIDI_CC_LOOP 23
+#  define MIDI_CC_METR 24
+#  define MIDI_CC_STOP 25
+#  define MIDI_CC_PLAY 26
+#  define MIDI_CC_REC 27
+#  define MIDI_CC_SAVE 28
+#  define MIDI_CC_PUNC 29
+#  define MIDI_CC_MUTE 30
+#  define MIDI_CC_SOLO 31
+#  define MIDI_CC_ARM 85
+#  define MIDI_CC_MON 86
+#  define MIDI_CC_PMRK 87
+#  define MIDI_CC_NMRK 88
+#  define MIDI_CC_TIME_L 89
+#  define MIDI_CC_TIME_R 90
+#  define MIDI_CC_SPLIT 102
+#  define MIDI_CC_DEL 103
+#  define MIDI_CC_TRKP 104
+#  define MIDI_CC_TRKN 105
+#  define MIDI_CC_FX 106
+#  define MIDI_CC_MIXR 107
+#  define MIDI_CC_TAP 108
+#  define MIDI_CC_GRID 109
+#  define MIDI_CC_ZOOM 110
+#  define MIDI_CC_SCRUB 111
+#else
+#  define MIDI_ENTRY KC_NO
+#endif
 
 // State variables
 static bool mouse_slow_mode = false;
@@ -53,6 +107,32 @@ static uint16_t mouse_timer = 0;
 
 static uint8_t mbtn1_oneshot_mods = 0;
 static uint8_t mbtn2_oneshot_mods = 0;
+
+#ifdef MIDI_ENABLE
+static int8_t midi_zoom_dir = 0;
+static int8_t midi_scrub_dir = 0;
+static uint16_t midi_cc_timer = 0;
+
+static inline void send_midi_cc(uint8_t cc, uint8_t value) {
+  midi_send_cc(&midi_device, MIDI_CC_CHANNEL, cc, value);
+}
+
+static inline bool handle_midi_cc_button(keyrecord_t *record, uint8_t cc) {
+  send_midi_cc(cc, record->event.pressed ? 127 : 0);
+  return false;
+}
+
+static inline void handle_midi_relative_cc(keyrecord_t *record, uint8_t cc,
+                                           int8_t dir, int8_t *state) {
+  if (record->event.pressed) {
+    *state = dir;
+    midi_cc_timer = timer_read();
+    send_midi_cc(cc, dir > 0 ? MIDI_CC_INC : MIDI_CC_DEC);
+  } else if (*state == dir) {
+    *state = 0;
+  }
+}
+#endif
 
 static inline int8_t get_mouse_speed(void);
 static inline int8_t get_wheel_speed(void);
@@ -117,10 +197,29 @@ void suspend_wakeup_init_user(void) {
   mouse_buttons = 0;
   mbtn1_oneshot_mods = 0;
   mbtn2_oneshot_mods = 0;
+#ifdef MIDI_ENABLE
+  midi_zoom_dir = 0;
+  midi_scrub_dir = 0;
+#endif
 }
 
 void housekeeping_task_user(void) {
   fire_due_holds();
+
+#ifdef MIDI_ENABLE
+  if ((midi_zoom_dir != 0 || midi_scrub_dir != 0) &&
+      timer_elapsed(midi_cc_timer) >= MIDI_CC_INTERVAL) {
+    midi_cc_timer = timer_read();
+    if (midi_zoom_dir != 0) {
+      send_midi_cc(MIDI_CC_ZOOM,
+                   midi_zoom_dir > 0 ? MIDI_CC_INC : MIDI_CC_DEC);
+    }
+    if (midi_scrub_dir != 0) {
+      send_midi_cc(MIDI_CC_SCRUB,
+                   midi_scrub_dir > 0 ? MIDI_CC_INC : MIDI_CC_DEC);
+    }
+  }
+#endif
 
   if (!mouse_up_pressed && !mouse_down_pressed && !mouse_left_pressed &&
       !mouse_right_pressed && !zoom_in_pressed && !zoom_out_pressed) {
@@ -245,6 +344,40 @@ enum custom_keycodes {
 
   // Scroll direction toggle
   KC_SCRL_REV, // Toggle scroll direction (for natural scrolling compatibility)
+
+#ifdef MIDI_ENABLE
+  // Control-only MIDI CC keycodes (channel 16)
+  MC_UNDO,
+  MC_REDO,
+  MC_MARK,
+  MC_LOOP,
+  MC_METR,
+  MC_STOP,
+  MC_PLAY,
+  MC_REC,
+  MC_SAVE,
+  MC_PUNC,
+  MC_MUTE,
+  MC_SOLO,
+  MC_ARM,
+  MC_MON,
+  MC_PMRK,
+  MC_NMRK,
+  MC_TIME_L,
+  MC_TIME_R,
+  MC_SPLIT,
+  MC_DEL,
+  MC_TRKP,
+  MC_TRKN,
+  MC_FX,
+  MC_MIXR,
+  MC_TAP,
+  MC_GRID,
+  MC_ZOUT,
+  MC_ZIN,
+  MC_SCRB_L,
+  MC_SCRB_R,
+#endif
 };
 
 enum tap_dance_codes { TD_RIGHT_PEDAL, TD_LEFT_PEDAL };
@@ -297,7 +430,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [_TL] = LAYOUT_split_2x6_1x5_2(
         KC_NO,        KC_ESC,      KC_F16,       KC_F17,       KC_F18,       KC_NO,       KC_PGUP,   S(KC_TAB), KC_UP,   KC_TAB,  KC_NO,   KC_NO,
         KC_TRNS,      KC_MOD_ALT,  KC_MOD_CTRL,  KC_MOD_SHIFT, KC_MOD_META, KC_OS_FN,    KC_PGDN,   KC_LEFT,   KC_DOWN, KC_RGHT, KC_NO,   KC_TRNS,
-                      TD(TD_LEFT_PEDAL), KC_NO,        KC_NO,        KC_OS_HYP,   KC_NO,       KC_NO,     KC_BSPC,   KC_DEL,  KC_NO,   KC_TRNS,
+                      TD(TD_LEFT_PEDAL), KC_NO,        MIDI_ENTRY,   KC_OS_HYP,   KC_NO,       KC_NO,     KC_BSPC,   KC_DEL,  KC_NO,   KC_TRNS,
                                                  KC_TRNS,      KC_TRNS,                  KC_TRNS,   KC_TRTLTR_KEY
     ),
 
@@ -315,7 +448,16 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         KC_NO,   KC_MPRE, KC_MSLW, KC_MSCR,  KC_MBTN1, KC_MBTN2,    KC_ZMOUT, KC_MLFT, KC_MDN,  KC_MRGT, KC_NO,   KC_NO,
                  KC_NO,   KC_BRID, KC_MPRV,  KC_VOLD,  KC_NO,       KC_NO,   KC_NO,   KC_NO,   KC_NO,   KC_SCRL_REV,
                                    KC_TRNS,  KC_TRNS,               KC_TRNS, KC_TRNS
-    )
+    ),
+#ifdef MIDI_ENABLE
+    // Control-only MIDI CC layer (channel 16; no note messages).
+    [_MIDI] = LAYOUT_split_2x6_1x5_2(
+        KC_NO,   MC_UNDO, MC_REDO, MC_MARK, MC_LOOP, MC_METR,    MC_PMRK, MC_NMRK, MC_TIME_L, MC_TIME_R, MC_SPLIT, MC_DEL,
+        KC_NO,   MC_STOP, MC_PLAY, MC_REC,  MC_SAVE, MC_PUNC,    MC_TRKP, MC_TRKN, MC_FX,     MC_MIXR,   MC_TAP,   MC_GRID,
+                 TO(_COLEMAK), MC_MUTE, MC_SOLO, MC_ARM, MC_MON, KC_NO,   KC_NO,   KC_NO,     KC_NO,     KC_NO,
+                                   MC_ZOUT, MC_ZIN,              MC_SCRB_L, MC_SCRB_R
+    ),
+#endif
 };
 // clang-format on
 
@@ -523,6 +665,12 @@ static bool handle_unicode_fork(keyrecord_t *record, uint16_t base_key,
 // the last remembered key for Repeat.
 bool remember_last_key_user(uint16_t keycode, keyrecord_t *record,
                             uint8_t *remembered_mods) {
+#ifdef MIDI_ENABLE
+  // Repeat runs before MIDI handling. Never replay transport/CC keys.
+  if (IS_QK_MIDI(keycode) || (keycode >= MC_UNDO && keycode <= MC_SCRB_R)) {
+    return false;
+  }
+#endif
   if (keycode == KC_NO || is_modifier_like_key(keycode) ||
       is_pointer_or_hold_key(keycode) || keycode == KC_SCRL_REV ||
       (keycode >= QK_TAP_DANCE && keycode <= QK_TAP_DANCE_MAX)) {
@@ -1031,6 +1179,73 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
       scroll_direction_reversed = !scroll_direction_reversed;
     }
     return false;
+
+#ifdef MIDI_ENABLE
+  case MC_UNDO:
+    return handle_midi_cc_button(record, MIDI_CC_UNDO);
+  case MC_REDO:
+    return handle_midi_cc_button(record, MIDI_CC_REDO);
+  case MC_MARK:
+    return handle_midi_cc_button(record, MIDI_CC_MARK);
+  case MC_LOOP:
+    return handle_midi_cc_button(record, MIDI_CC_LOOP);
+  case MC_METR:
+    return handle_midi_cc_button(record, MIDI_CC_METR);
+  case MC_STOP:
+    return handle_midi_cc_button(record, MIDI_CC_STOP);
+  case MC_PLAY:
+    return handle_midi_cc_button(record, MIDI_CC_PLAY);
+  case MC_REC:
+    return handle_midi_cc_button(record, MIDI_CC_REC);
+  case MC_SAVE:
+    return handle_midi_cc_button(record, MIDI_CC_SAVE);
+  case MC_PUNC:
+    return handle_midi_cc_button(record, MIDI_CC_PUNC);
+  case MC_MUTE:
+    return handle_midi_cc_button(record, MIDI_CC_MUTE);
+  case MC_SOLO:
+    return handle_midi_cc_button(record, MIDI_CC_SOLO);
+  case MC_ARM:
+    return handle_midi_cc_button(record, MIDI_CC_ARM);
+  case MC_MON:
+    return handle_midi_cc_button(record, MIDI_CC_MON);
+  case MC_PMRK:
+    return handle_midi_cc_button(record, MIDI_CC_PMRK);
+  case MC_NMRK:
+    return handle_midi_cc_button(record, MIDI_CC_NMRK);
+  case MC_TIME_L:
+    return handle_midi_cc_button(record, MIDI_CC_TIME_L);
+  case MC_TIME_R:
+    return handle_midi_cc_button(record, MIDI_CC_TIME_R);
+  case MC_SPLIT:
+    return handle_midi_cc_button(record, MIDI_CC_SPLIT);
+  case MC_DEL:
+    return handle_midi_cc_button(record, MIDI_CC_DEL);
+  case MC_TRKP:
+    return handle_midi_cc_button(record, MIDI_CC_TRKP);
+  case MC_TRKN:
+    return handle_midi_cc_button(record, MIDI_CC_TRKN);
+  case MC_FX:
+    return handle_midi_cc_button(record, MIDI_CC_FX);
+  case MC_MIXR:
+    return handle_midi_cc_button(record, MIDI_CC_MIXR);
+  case MC_TAP:
+    return handle_midi_cc_button(record, MIDI_CC_TAP);
+  case MC_GRID:
+    return handle_midi_cc_button(record, MIDI_CC_GRID);
+  case MC_ZOUT:
+    handle_midi_relative_cc(record, MIDI_CC_ZOOM, -1, &midi_zoom_dir);
+    return false;
+  case MC_ZIN:
+    handle_midi_relative_cc(record, MIDI_CC_ZOOM, 1, &midi_zoom_dir);
+    return false;
+  case MC_SCRB_L:
+    handle_midi_relative_cc(record, MIDI_CC_SCRUB, -1, &midi_scrub_dir);
+    return false;
+  case MC_SCRB_R:
+    handle_midi_relative_cc(record, MIDI_CC_SCRUB, 1, &midi_scrub_dir);
+    return false;
+#endif
   }
 
   if (fn_oneshot_active && record->event.pressed) {

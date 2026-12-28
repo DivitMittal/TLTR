@@ -83,3 +83,10 @@ Flash each half separately, with only that half connected over USB:
    ```
 
 4. The half will automatically reboot with the new firmware
+
+## Optional MIDI CC layer
+
+Add `-e MIDI_ENABLE=yes` to both compile commands (with distinct target names)
+to enable a control-only USB-MIDI layer on channel 16. See
+[MIDI-CC.md](MIDI-CC.md) for the CC map, host MIDI setup, and rollback
+instructions.
