@@ -33,7 +33,21 @@
 #define ZOOM_INTERVAL_PRECISE 72
 
 // Define layer names
-enum layer_names { _COLEMAK = 0, _TL, _TR, _TLTR };
+enum layer_names {
+  _COLEMAK = 0,
+  _TL,
+  _TR,
+  _TLTR,
+#ifdef PLOVER_HID_ENABLE
+  _STENO,
+#endif
+};
+
+#ifdef PLOVER_HID_ENABLE
+#    define STENO_ENTRY TG(_STENO)
+#else
+#    define STENO_ENTRY KC_NO
+#endif
 
 // State variables
 static bool mouse_slow_mode = false;
@@ -297,7 +311,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [_TL] = LAYOUT_split_2x6_1x5_2(
         KC_NO,        KC_ESC,      KC_F16,       KC_F17,       KC_F18,       KC_NO,       KC_PGUP,   S(KC_TAB), KC_UP,   KC_TAB,  KC_NO,   KC_NO,
         KC_TRNS,      KC_MOD_ALT,  KC_MOD_CTRL,  KC_MOD_SHIFT, KC_MOD_META, KC_OS_FN,    KC_PGDN,   KC_LEFT,   KC_DOWN, KC_RGHT, KC_NO,   KC_TRNS,
-                      TD(TD_LEFT_PEDAL), KC_NO,        KC_NO,        KC_OS_HYP,   KC_NO,       KC_NO,     KC_BSPC,   KC_DEL,  KC_NO,   KC_TRNS,
+                      TD(TD_LEFT_PEDAL), STENO_ENTRY,        KC_NO,        KC_OS_HYP,   KC_NO,       KC_NO,     KC_BSPC,   KC_DEL,  KC_NO,   KC_TRNS,
                                                  KC_TRNS,      KC_TRNS,                  KC_TRNS,   KC_TRTLTR_KEY
     ),
 
@@ -315,7 +329,16 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         KC_NO,   KC_MPRE, KC_MSLW, KC_MSCR,  KC_MBTN1, KC_MBTN2,    KC_ZMOUT, KC_MLFT, KC_MDN,  KC_MRGT, KC_NO,   KC_NO,
                  KC_NO,   KC_BRID, KC_MPRV,  KC_VOLD,  KC_NO,       KC_NO,   KC_NO,   KC_NO,   KC_NO,   KC_SCRL_REV,
                                    KC_TRNS,  KC_TRNS,               KC_TRNS, KC_TRNS
-    )
+    ),
+#ifdef PLOVER_HID_ENABLE
+    // Raw Ireland positions. Lapwing maps S1 to # and S2 to S- on the host.
+    [_STENO] = LAYOUT_split_2x6_1x5_2(
+        ST_N1, ST_S1, ST_TL, ST_PL, ST_HL, ST_ST1,    ST_ST3, ST_FR, ST_PR, ST_LR, ST_TR, ST_DR,
+        KC_NO, ST_S2, ST_KL, ST_WL, ST_RL, ST_ST2,    ST_ST4, ST_RR, ST_BR, ST_GR, ST_SR, ST_ZR,
+               TO(_COLEMAK), KC_NO, KC_NO, KC_NO, KC_NO,    KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,
+                                   ST_A, ST_O,        ST_E, ST_U
+    ),
+#endif
 };
 // clang-format on
 
@@ -523,6 +546,12 @@ static bool handle_unicode_fork(keyrecord_t *record, uint16_t base_key,
 // the last remembered key for Repeat.
 bool remember_last_key_user(uint16_t keycode, keyrecord_t *record,
                             uint8_t *remembered_mods) {
+#ifdef PLOVER_HID_ENABLE
+  // Repeat runs before the HID handler. Preserve the last ordinary key.
+  if (IS_QK_STENO(keycode)) {
+    return false;
+  }
+#endif
   if (keycode == KC_NO || is_modifier_like_key(keycode) ||
       is_pointer_or_hold_key(keycode) || keycode == KC_SCRL_REV ||
       (keycode >= QK_TAP_DANCE && keycode <= QK_TAP_DANCE_MAX)) {

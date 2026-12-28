@@ -18,6 +18,9 @@ UNICODE_ENABLE = yes
 # Enable caps word
 CAPS_WORD_ENABLE = yes
 
+# Opt in with -e PLOVER_HID_ENABLE=yes on both halves.
+PLOVER_HID_ENABLE ?= no
+
 # Enable repeat key
 REPEAT_KEY_ENABLE = yes
 

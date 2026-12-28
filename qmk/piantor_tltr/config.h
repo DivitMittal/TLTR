@@ -37,7 +37,7 @@
 // #define USB_SUSPEND_WAKEUP_DELAY 200 // 200ms delay after waking from suspend
 
 // Memory optimizations
-#define LAYER_STATE_8BIT // We only have 4 layers
+#define LAYER_STATE_8BIT // Up to 5 layers (4 default + optional _STENO)
 
 // Disable unused features to save memory and improve performance
 #define NO_MUSIC_MODE

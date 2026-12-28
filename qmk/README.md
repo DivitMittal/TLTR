@@ -83,3 +83,29 @@ Flash each half separately, with only that half connected over USB:
    ```
 
 4. The half will automatically reboot with the new firmware
+
+## Optional Plover HID layer
+
+Use upstream QMK with the August 2026 steno keycode changes or newer.
+Add `-e PLOVER_HID_ENABLE=yes` to both compile commands above, using
+distinct target names for the steno builds. Keep serial steno disabled.
+The default builds retain the ordinary TLTR keymap.
+
+Hold TL and tap the Colemak X position, then release both before writing.
+Tap the Colemak Z position to exit after releasing the stroke. All other
+bottom-row keys are inert in this mode. The left half connects to USB.
+
+| Position | Left, left to right | Right, left to right |
+| --- | --- | --- |
+| Upper | `#1 S1 T P H *1` | `*3 F P L T D` |
+| Home | `off S2 K W R *2` | `*4 R B G S Z` |
+| Thumbs | `A O` | `E U` |
+
+Choose Plover HID as the machine in Plover 5.1+ and enable output.
+For Lapwing, install plover-lapwing-aio, restart, then select Lapwing
+under Configure → System. Check the machine map and Paper Tape. Lapwing
+uses upper S1 for # and lower S2 for S-. Stock English uses both for S-.
+Keep the distinct physical reports so either theory works. On macOS grant
+Plover Accessibility and keep host keyboard remapping off the Piantor.
+See [PLOVER-PILOT.md](PLOVER-PILOT.md) for host setup, Kanata scoping,
+hardware acceptance checks, and rollback steps.
