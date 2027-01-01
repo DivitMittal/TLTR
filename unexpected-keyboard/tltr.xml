@@ -28,7 +28,7 @@
     <key c="p" ne="+" sw="=" nw="'" se="&quot;"/>
   </row>
   <row>
-    <key c="a" ne="&amp;" sw="|" nw="tab" se="selectAll"/>
+    <key width="1.24" c="a" ne="&amp;" sw="|" nw="tab" se="selectAll"/>
     <key c="s" ne="[" sw="]"/>
     <key c="d" ne="{" sw="}"/>
     <key c="f" ne="(" sw=")"/>
@@ -37,27 +37,27 @@
     <key c="j" ne="4"/>
     <key c="k" ne="5"/>
     <key c="l" ne="6"/>
-    <key c=";" ne="-" sw="–"/>
+    <key width="0.76" c=";" ne="-" sw="–"/>
   </row>
   <row>
-    <key width="0.909" role="action" c="shift" ne="capslock"/>
-    <key width="0.909" c="z" sw="undo"/>
-    <key width="0.909" c="x" sw="cut"/>
-    <key width="0.909" c="c" ne="&lt;" sw="copy"/>
-    <key width="0.909" c="v" ne="&gt;" sw="paste"/>
-    <key width="0.909" c="b"/>
-    <key width="0.909" c="n" ne="0"/>
-    <key width="0.909" c="m" ne="1"/>
-    <key width="0.909" c="," ne="2" sw="_"/>
-    <key width="0.909" c="." ne="3" sw="\?"/>
-    <key width="0.909" role="action" c="backspace" ne="delete" sw="delete_word" se="forward_delete_word"/>
+    <key width="1.15" role="action" c="shift" ne="capslock"/>
+    <key width="0.9" c="z" sw="undo"/>
+    <key width="0.9" c="x" sw="cut"/>
+    <key width="0.9" c="c" ne="&lt;" sw="copy"/>
+    <key width="0.9" c="v" ne="&gt;" sw="paste"/>
+    <key width="0.9" c="b"/>
+    <key width="0.9" c="n" ne="0"/>
+    <key width="0.9" c="m" ne="1"/>
+    <key width="0.75" c="," ne="2" sw="_"/>
+    <key width="0.75" c="." ne="3" sw="\?"/>
+    <key width="1.05" role="action" c="backspace" ne="delete" sw="delete_word" se="forward_delete_word"/>
   </row>
   <row>
     <key width="1.5" role="action" c="ctrl" ne="meta" sw="switch_clipboard" se="switch_numeric"/>
     <key width="1.3" role="action" c="fn" nw="alt" ne="change_method" sw="switch_emoji" se="config"/>
-    <key width="3.6" role="space_bar" c="space" w="cursor_left" e="cursor_right"/>
-    <key c="/" ne="/" sw="\\"/>
-    <key width="1.2" role="action" c="tab" nw="home" ne="page_up" sw="page_down" se="end" w="left" e="right" n="up" s="down"/>
+    <key width="3.8" role="space_bar" c="space" w="cursor_left" e="cursor_right"/>
+    <key width="0.9" c="/" ne="/" sw="\\"/>
+    <key width="1.1" role="action" c="tab" nw="home" ne="page_up" sw="page_down" se="end" w="left" e="right" n="up" s="down"/>
     <key width="1.4" role="action" c="enter" n="voice_typing" sw="compose"/>
   </row>
   <modmap>
